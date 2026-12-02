@@ -58,16 +58,23 @@ Transcribe와 Whisper는 일부 한국어 음성의 인식을 개선할 수 있�
 
 ```mermaid
 flowchart LR
-    A[브라우저 음성] --> B{음성 입력 방식}
-    B -->|직접 음성| C[Nova 2.5 Sonic]
-    B -->|전사 후 텍스트| D[Transcribe 또는 Whisper]
-    D --> C
-    C <-->|도구 호출과 실행 결과| E[차량 명령 검증기]
-    E --> F[가상 차량 상태]
-    C --> G[음성 답변]
+    U[브라우저 음성·화면] <--> B[Node 앱 백엔드]
+    B -->|선택: 음성을 전사| ASR[Transcribe 또는 Whisper]
+    ASR -->|확정 전사| B
+    B <-->|기본: 직접 연결| S[Bedrock · Nova 2.5 Sonic]
+    B <-->|선택: 인증된 WebSocket| R[AgentCore Runtime · Strands Bidi]
+    R <-->|양방향 음성·텍스트| S
+    B <-->|차량 명령 검증·실행| V[가상 차량 상태]
+    B <-->|외부 정보 도구 · 설정 시 MCP| G[AgentCore Gateway]
+    G --> X[날씨·웹검색 등 외부 서비스]
 ```
 
-Sonic은 Bedrock에 직접 연결하거나 Strands Bidi를 사용하는 AgentCore Runtime을 통해 연결합니다. 차량 제어는 앱의 도구 호출과 검증기로 처리하며, 날씨·웹검색 등 정보 기능에는 별도 도구를 사용합니다. 일반 Polly 음성은 **미리 듣기**로 제공되며 Sonic 응답 음성이나 복제 음성은 아닙니다.
+- **Sonic 직접 연결이 기본**입니다. 사용자가 `AgentCore Runtime + Strands`를 선택하면 백엔드가 Runtime에 연결하고, Runtime의 Strands Bidi 에이전트가 Sonic과 통신합니다. 두 경로 모두 Sonic이 답변 음성을 생성합니다.
+- Sonic이 차량 도구를 호출하면 **Node 백엔드**가 인자를 검증하고 가상 차량 상태를 변경합니다. Runtime 경로에서는 도구 호출과 결과가 Runtime과 백엔드 사이를 왕복합니다.
+- 외부 정보 조회는 **AgentCore Gateway가 설정된 경우 MCP를 통해** 처리합니다. 라디오, 타이머, 메모, 계산 등은 백엔드에서 처리하는 경로도 있습니다. Gateway가 설정되지 않은 경우 일부 정보 도구는 로컬 공급자 경로를 사용합니다.
+- Transcribe와 Whisper는 **선택 가능한 음성 입력 경로**입니다. 전사 결과는 백엔드를 거쳐 선택한 Sonic 실행 경로에 전달됩니다. 일반 Polly 음성은 별도 미리 듣기이며 Sonic 응답 음성이나 복제 음성은 아닙니다.
+
+[구현 상세와 연결 설정](README.en.details.md#sonic-first-strands-bidi-and-agentcore-runtime) · [정보 도구 구성](docs/ASSISTANT_TOOLS.md)
 
 ## 로컬에서 실행하기
 

@@ -58,16 +58,23 @@ This is a small, single-run synthetic test, not a guarantee of driving-condition
 
 ```mermaid
 flowchart LR
-    A[Browser audio] --> B{Input mode}
-    B -->|Direct audio| C[Nova 2.5 Sonic]
-    B -->|Transcribe to text| D[Transcribe or Whisper]
-    D --> C
-    C <-->|Tool calls and results| E[Vehicle command validator]
-    E --> F[Simulated cabin state]
-    C --> G[Spoken reply]
+    U[Browser audio and UI] <--> B[Node application backend]
+    B -->|Optional transcription| ASR[Transcribe or Whisper]
+    ASR -->|Final transcript| B
+    B <-->|Default: direct| S[Bedrock · Nova 2.5 Sonic]
+    B <-->|Optional: authenticated WebSocket| R[AgentCore Runtime · Strands Bidi]
+    R <-->|Bidirectional audio and text| S
+    B <-->|Validate and execute vehicle commands| V[Simulated cabin state]
+    B <-->|External tools · MCP when configured| G[AgentCore Gateway]
+    G --> X[Weather, web search and other providers]
 ```
 
-Sonic connects directly through Bedrock or through an AgentCore Runtime using Strands Bidi. The application validates and executes vehicle tools; separate information tools handle requests such as weather and web search. Standard Polly is available as a **voice preview**, not as Sonic's reply voice or a cloned voice.
+- **Direct Sonic is the default.** When the user chooses `AgentCore Runtime + Strands`, the backend connects to Runtime, where a Strands Bidi agent communicates with Sonic. Sonic produces the reply audio in both paths.
+- When Sonic calls a vehicle tool, the **Node backend** validates the arguments and changes the simulated cabin state. On the Runtime path, the tool call and its result travel between Runtime and the backend.
+- External information requests use **MCP through AgentCore Gateway when configured**. Radio, timers, notes and calculations also have backend-local paths. Without a Gateway, some information tools use local provider integrations.
+- Transcribe and Whisper are **optional input paths**. The backend forwards their final transcripts to the selected Sonic runtime. Standard Polly is a separate voice preview, not Sonic's response voice or a cloned voice.
+
+[Implementation and configuration](README.en.details.md#sonic-first-strands-bidi-and-agentcore-runtime) · [Information tools](docs/ASSISTANT_TOOLS.md)
 
 ## Run locally
 
