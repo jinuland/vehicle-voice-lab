@@ -78,7 +78,7 @@ flowchart TB
 
 The GPU labels indicate host placement, not one GPU per model or simultaneous residency of every checkpoint. A selected planner/audio model can replace another on its worker. Visitors have separate vehicle sessions but share worker capacity and model loading. No developer laptop or SSH tunnel is required for the shared HTTPS deployment.
 
-SageMaker is a proposed serving alternative, **not a component in the current diagram**. A migration would move selected model workers behind SageMaker invocation adapters; application sessions, validation, vehicle execution, and the browser remain application responsibilities. See [the README comparison](../README.md#what-would-improve-with-sagemaker).
+SageMaker is a proposed serving alternative, **not a component in the current diagram**. A migration would move selected model workers behind SageMaker invocation adapters; application sessions, validation, vehicle execution, and the browser remain application responsibilities. See [the README comparison](../README.en.details.md#what-would-improve-with-sagemaker).
 
 ## One command, from speech to an updated cabin
 

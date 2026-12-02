@@ -116,7 +116,7 @@ The cloud smoke checks static assets, model results, synthetic Korean audio cont
 
 ## 5. SageMaker migration
 
-See [the README comparison](../README.md#what-would-improve-with-sagemaker). A migration requires adapting model workers to SageMaker containers and changing the backend's invocation adapter. Web/session/tool code remains an application service. This repository does not claim to deploy a SageMaker endpoint yet.
+See [the README comparison](../README.en.details.md#what-would-improve-with-sagemaker). A migration requires adapting model workers to SageMaker containers and changing the backend's invocation adapter. Web/session/tool code remains an application service. This repository does not claim to deploy a SageMaker endpoint yet.
 
 
 ## 6. AgentCore information tools
